@@ -1,0 +1,137 @@
+Gramática da linguagem Mini-C no padrão EBNF
+
+1. programa
+
+<programa> = { <instrucao> } ;
+
+
+2. instruções
+
+<instrucao> = <declaracao>
+            | <atribuicao>
+            | <entrada>
+            | <saida>
+            | <condicional>
+            | <repeticao>
+            | <bloco> ;
+
+
+3. declaração e atribuição
+
+<declaracao> = <tipo> <identificador> ";" ;
+
+<tipo> = "int" | "float" | "string" ;
+
+<atribuicao> = <identificador> "=" <expressao> ";" ;
+
+
+4. entrada e saída
+
+<entrada> = "read" "(" <identificador> ")" ";" ;
+
+<saida> = "print" "(" <lista_expressoes> ")" ";" ;
+
+<lista_expressoes> = <expressao> { "," <expressao> } ;
+
+
+5. estruturas de controle
+
+<condicional> = "if" "(" <expressao> ")" <bloco>
+                [ "else" <bloco> ] ;
+
+<repeticao> = "while" "(" <expressao> ")" <bloco> ;
+
+<bloco> = "{" { <instrucao> } "}" ;
+
+
+6. expressões
+
+<expressao> = <expressao_logica_ou> ;
+
+<expressao_logica_ou> =
+    <expressao_logica_e> { "||" <expressao_logica_e> } ;
+
+<expressao_logica_e> =
+    <expressao_igualdade> { "&&" <expressao_igualdade> } ;
+
+<expressao_igualdade> =
+    <expressao_relacional>
+    { ("==" | "!=") <expressao_relacional> } ;
+
+<expressao_relacional> =
+    <expressao_aditiva>
+    { ("<" | ">" | "<=" | ">=") <expressao_aditiva> } ;
+
+<expressao_aditiva> =
+    <expressao_multiplicativa>
+    { ("+" | "-") <expressao_multiplicativa> } ;
+
+<expressao_multiplicativa> =
+    <expressao_unaria>
+    { ("*" | "/") <expressao_unaria> } ;
+
+<expressao_unaria> =
+      "!" <expressao_unaria>
+    | "-" <expressao_unaria>
+    | <expressao_primaria> ;
+
+<expressao_primaria> =
+      <numero>
+    | <string>
+    | <identificador>
+    | "(" <expressao> ")" ;
+
+
+7. elementos léxicos
+
+<identificador> = <letra> { <letra> | <digito> | "_" } ;
+
+<numero> = <inteiro> [ "." <digito> { <digito> } ] ;
+
+<inteiro> = <digito> { <digito> } ;
+
+<letra> = "a" | ... | "z"
+        | "A" | ... | "Z" ;
+
+<digito> = "0" | "1" | "2" | "3" | "4"
+         | "5" | "6" | "7" | "8" | "9" ;
+
+<string> = '"' { <caractere_string> } '"' ;
+
+A. exemplos de códigos válidos
+
+int x;
+x = 30;
+
+int y = 12 + x;
+
+int idade = 20;
+if (idade >= 18)
+{
+    print("Maior de idade");
+}
+else
+{
+    print("Menor de idade");
+}
+
+int contador = 0;
+while (contador < 5)
+{
+    print(contador);
+    contador = contador + 1;
+}
+
+B. exemplos de códigos inválidos
+
+int;
+
+int x
+
+int 1 = 10;
+
+if idade > 18 {}
+
+while (x < 10)
+
+print();
