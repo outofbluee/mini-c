@@ -20,26 +20,26 @@ Gramática da linguagem Mini-C no padrão EBNF
 
 <declaracao> = <tipo> <identificador> ";" ;
 
-<tipo> = "int" | "float" | "string" ;
+<tipo> = "inteiro" | "real" | "texto" ;
 
 <atribuicao> = <identificador> "=" <expressao> ";" ;
 
 
 4. entrada e saída
 
-<entrada> = "read" "(" <identificador> ")" ";" ;
+<entrada> = "leia" "(" <identificador> ")" ";" ;
 
-<saida> = "print" "(" <lista_expressoes> ")" ";" ;
+<saida> = "escreva" "(" <lista_expressoes> ")" ";" ;
 
 <lista_expressoes> = <expressao> { "," <expressao> } ;
 
 
 5. estruturas de controle
 
-<condicional> = "if" "(" <expressao> ")" <bloco>
-                [ "else" <bloco> ] ;
+<condicional> = "se" "(" <expressao> ")" <bloco>
+                [ "senao" <bloco> ] ;
 
-<repeticao> = "while" "(" <expressao> ")" <bloco> ;
+<repeticao> = "enquanto" "(" <expressao> ")" <bloco> ;
 
 <bloco> = "{" { <instrucao> } "}" ;
 
@@ -100,38 +100,40 @@ Gramática da linguagem Mini-C no padrão EBNF
 
 A. exemplos de códigos válidos
 
-int x;
+inteiro x;
 x = 30;
 
-int y = 12 + x;
+inteiro idade;
+idade = 20;
 
-int idade = 20;
-if (idade >= 18)
+se (idade >= 18)
 {
-    print("Maior de idade");
+    escreva("Maior de idade");
 }
-else
+senao
 {
-    print("Menor de idade");
+    escreva("Menor de idade");
 }
 
-int contador = 0;
-while (contador < 5)
+inteiro contador;
+contador = 0;
+
+enquanto (contador < 5)
 {
-    print(contador);
+    escreva(contador);
     contador = contador + 1;
 }
 
 B. exemplos de códigos inválidos
 
-int;
+inteiro;
 
-int x
+inteiro x
 
-int 1 = 10;
+inteiro 1 = 10;
 
-if idade > 18 {}
+se idade > 18 {}
 
-while (x < 10)
+enquanto (x < 10)
 
-print();
+escreva();

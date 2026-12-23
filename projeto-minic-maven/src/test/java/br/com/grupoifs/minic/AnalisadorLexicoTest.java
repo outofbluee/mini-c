@@ -13,18 +13,18 @@ public class AnalisadorLexicoTest {
 	@Test
 	public void deveReconhecerPalavrasReservadas() {
 
-		AnalisadorLexico analisador = new AnalisadorLexico("int float string if else while read print");
+		AnalisadorLexico analisador = new AnalisadorLexico("inteiro real texto se senao enquanto leia escreva");
 
 		List<Token> tokens = analisador.analisar();
 
-		assertEquals(TipoToken.PALAVRA_CHAVE_INT, tokens.get(0).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_FLOAT, tokens.get(1).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_STRING, tokens.get(2).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_IF, tokens.get(3).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_ELSE, tokens.get(4).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_WHILE, tokens.get(5).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_READ, tokens.get(6).getTipo());
-		assertEquals(TipoToken.PALAVRA_CHAVE_PRINT, tokens.get(7).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_INTEIRO, tokens.get(0).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_REAL, tokens.get(1).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_TEXTO, tokens.get(2).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_SE, tokens.get(3).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_SENAO, tokens.get(4).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_ENQUANTO, tokens.get(5).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_LEIA, tokens.get(6).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_ESCREVA, tokens.get(7).getTipo());
 
 		assertEquals(TipoToken.FIM_ARQUIVO, tokens.get(8).getTipo());
 	}
@@ -52,11 +52,11 @@ public class AnalisadorLexicoTest {
 	@Test
 	public void deveDiferenciarPalavraReservadaDeIdentificador() {
 
-		AnalisadorLexico analisador = new AnalisadorLexico("int inteiro");
+		AnalisadorLexico analisador = new AnalisadorLexico("inteiro numero");
 
 		List<Token> tokens = analisador.analisar();
 
-		assertEquals(TipoToken.PALAVRA_CHAVE_INT, tokens.get(0).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_INTEIRO, tokens.get(0).getTipo());
 		assertEquals(TipoToken.IDENTIFICADOR, tokens.get(1).getTipo());
 	}
 
@@ -149,12 +149,12 @@ public class AnalisadorLexicoTest {
 
 	@Test
 	public void deveIgnorarComentarioDeLinha() {
-		AnalisadorLexico analisador = new AnalisadorLexico("int idade; // declaração da idade\nprint(idade);");
+		AnalisadorLexico analisador = new AnalisadorLexico("inteiro idade; // declaração da idade\nescreva(idade);");
 
 		List<Token> tokens = analisador.analisar();
 
-		TipoToken[] tiposEsperados = { TipoToken.PALAVRA_CHAVE_INT, TipoToken.IDENTIFICADOR, TipoToken.PONTO_VIRGULA,
-				TipoToken.PALAVRA_CHAVE_PRINT, TipoToken.PARENTESE_ESQUERDO, TipoToken.IDENTIFICADOR,
+		TipoToken[] tiposEsperados = { TipoToken.PALAVRA_CHAVE_INTEIRO, TipoToken.IDENTIFICADOR, TipoToken.PONTO_VIRGULA,
+				TipoToken.PALAVRA_CHAVE_ESCREVA, TipoToken.PARENTESE_ESQUERDO, TipoToken.IDENTIFICADOR,
 				TipoToken.PARENTESE_DIREITO, TipoToken.PONTO_VIRGULA, TipoToken.FIM_ARQUIVO };
 
 		assertEquals(tiposEsperados.length, tokens.size());
@@ -166,12 +166,12 @@ public class AnalisadorLexicoTest {
 
 	@Test
 	public void deveIgnorarComentarioDeBloco() {
-		AnalisadorLexico analisador = new AnalisadorLexico("int /* comentário\n de bloco */ idade;");
+		AnalisadorLexico analisador = new AnalisadorLexico("inteiro /* comentário\n de bloco */ idade;");
 
 		List<Token> tokens = analisador.analisar();
 
 		assertEquals(4, tokens.size());
-		assertEquals(TipoToken.PALAVRA_CHAVE_INT, tokens.get(0).getTipo());
+		assertEquals(TipoToken.PALAVRA_CHAVE_INTEIRO, tokens.get(0).getTipo());
 		assertEquals(TipoToken.IDENTIFICADOR, tokens.get(1).getTipo());
 		assertEquals(TipoToken.PONTO_VIRGULA, tokens.get(2).getTipo());
 		assertEquals(TipoToken.FIM_ARQUIVO, tokens.get(3).getTipo());
@@ -181,6 +181,20 @@ public class AnalisadorLexicoTest {
 	public void deveRejeitarComentarioDeBlocoNaoTerminado() {
 		assertThrows(RuntimeException.class,
 				() -> new AnalisadorLexico("int idade; /* comentário sem fechamento").analisar());
+	}
+	
+	@Test
+	public void deveRegistrarPosicaoDosTokens() {
+	    AnalisadorLexico analisador =
+	        new AnalisadorLexico("int idade;\nprint(idade);");
+
+	    List<Token> tokens = analisador.analisar();
+
+	    assertEquals(1, tokens.get(0).getLinha());
+	    assertEquals(1, tokens.get(0).getColuna());
+
+	    assertEquals(2, tokens.get(3).getLinha());
+	    assertEquals(1, tokens.get(3).getColuna());
 	}
 
 }

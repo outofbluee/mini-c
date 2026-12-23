@@ -18,6 +18,7 @@ public class AnalisadorLexico {
 
 	// Controle de localização
 	private int linha;
+	private int linhaInicio;
 	private int coluna;
 	private int colunaInicio;
 
@@ -91,17 +92,23 @@ public class AnalisadorLexico {
 	}
 
 	private void adicionarToken(TipoToken tipo) {
-		String lexema = codigoFonte.substring(inicio, atual);
+	    String lexema = codigoFonte.substring(inicio, atual);
 
-		Token token = new Token(tipo, lexema, linha, colunaInicio);
+	    Token token = new Token(
+	        tipo,
+	        lexema,
+	        linhaInicio,
+	        colunaInicio
+	    );
 
-		tokens.add(token);
+	    tokens.add(token);
 	}
 
 	public List<Token> analisar() {
 
 		while (!estaNoFim()) {
 			inicio = atual;
+			linhaInicio = linha;
 			colunaInicio = coluna;
 
 			analisarToken();
@@ -206,20 +213,20 @@ public class AnalisadorLexico {
 
 		TipoToken tipo = identificarPalavraReservada(lexema);
 
-		tokens.add(new Token(tipo, lexema, linha, colunaInicio));
+		tokens.add(new Token(tipo, lexema, linhaInicio, colunaInicio));
 	}
 
 	private TipoToken identificarPalavraReservada(String lexema) {
 
 		return switch (lexema) {
-		case "int" -> TipoToken.PALAVRA_CHAVE_INT;
-		case "float" -> TipoToken.PALAVRA_CHAVE_FLOAT;
-		case "string" -> TipoToken.PALAVRA_CHAVE_STRING;
-		case "if" -> TipoToken.PALAVRA_CHAVE_IF;
-		case "else" -> TipoToken.PALAVRA_CHAVE_ELSE;
-		case "while" -> TipoToken.PALAVRA_CHAVE_WHILE;
-		case "read" -> TipoToken.PALAVRA_CHAVE_READ;
-		case "print" -> TipoToken.PALAVRA_CHAVE_PRINT;
+		case "inteiro" -> TipoToken.PALAVRA_CHAVE_INTEIRO;
+		case "real" -> TipoToken.PALAVRA_CHAVE_REAL;
+		case "texto" -> TipoToken.PALAVRA_CHAVE_TEXTO;
+		case "se" -> TipoToken.PALAVRA_CHAVE_SE;
+		case "senao" -> TipoToken.PALAVRA_CHAVE_SENAO;
+		case "enquanto" -> TipoToken.PALAVRA_CHAVE_ENQUANTO;
+		case "leia" -> TipoToken.PALAVRA_CHAVE_LEIA;
+		case "escreva" -> TipoToken.PALAVRA_CHAVE_ESCREVA;
 		default -> TipoToken.IDENTIFICADOR;
 		};
 	}

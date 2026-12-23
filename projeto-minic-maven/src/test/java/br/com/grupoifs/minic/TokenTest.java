@@ -10,14 +10,14 @@ public class TokenTest {
     public void deveCriarTokenCorretamente() {
 
         Token token = new Token(
-            TipoToken.PALAVRA_CHAVE_INT,
-            "int",
+            TipoToken.PALAVRA_CHAVE_INTEIRO,
+            "inteiro",
             1,
             1
         );
 
-        assertEquals(TipoToken.PALAVRA_CHAVE_INT, token.getTipo());
-        assertEquals("int", token.getLexema());
+        assertEquals(TipoToken.PALAVRA_CHAVE_INTEIRO, token.getTipo());
+        assertEquals("inteiro", token.getLexema());
         assertEquals(1, token.getLinha());
         assertEquals(1, token.getColuna());
     }

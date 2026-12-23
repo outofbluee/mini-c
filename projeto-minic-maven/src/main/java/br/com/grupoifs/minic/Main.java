@@ -5,7 +5,7 @@ public class Main {
     public static void main(String[] args) {
 
         Token token = new Token(
-            TipoToken.PALAVRA_CHAVE_INT,
+            TipoToken.PALAVRA_CHAVE_INTEIRO,
             "int",
             1,
             1
