@@ -1,11 +1,33 @@
-Gramática da linguagem Mini-C no padrão EBNF
+PROJETO COMPILADORES – LINGUAGEM MINI-C
+ENTREGA 1 – ESPECIFICAÇÃO FORMAL DA GRAMÁTICA (EBNF)
 
-1. programa
+1. OBJETIVO
+
+Este documento especifica a sintaxe da linguagem Mini-C implementada pelo projeto.
+A gramática foi conferida com os arquivos AnalisadorLexico.java, TipoToken.java e
+AnalisadorSintatico.java enviados no projeto mini-c.zip. Portanto, os nomes das
+palavras reservadas e os comandos abaixo seguem a implementação existente.
+
+2. CONVENÇÕES E NOTAÇÃO
+
+A gramática utiliza EBNF (Extended Backus–Naur Form):
+- ::= ou = significa “é definido como”.
+- | significa alternativa (“ou”).
+- { X } significa zero ou mais ocorrências de X.
+- [ X ] significa que X é opcional.
+- Terminais aparecem entre aspas duplas, por exemplo ";".
+- Símbolos entre < > representam categorias sintáticas.
+
+3. GRAMÁTICA SINTÁTICA
+
+3.1. Programa
 
 <programa> = { <instrucao> } ;
 
+Um programa é composto por zero ou mais instruções. O analisador aceita, portanto,
+um arquivo vazio.
 
-2. instruções
+3.2. Instruções
 
 <instrucao> = <declaracao>
             | <atribuicao>
@@ -15,8 +37,7 @@ Gramática da linguagem Mini-C no padrão EBNF
             | <repeticao>
             | <bloco> ;
 
-
-3. declaração e atribuição
+3.3. Declaração de variáveis e atribuição
 
 <declaracao> = <tipo> <identificador> ";" ;
 
@@ -24,8 +45,11 @@ Gramática da linguagem Mini-C no padrão EBNF
 
 <atribuicao> = <identificador> "=" <expressao> ";" ;
 
+A declaração informa o tipo e o nome da variável. A atribuição armazena o valor
+resultante de uma expressão em uma variável. A gramática não permite inicialização
+na mesma instrução de declaração (por exemplo, inteiro x = 1; não faz parte desta versão).
 
-4. entrada e saída
+3.4. Entrada e saída
 
 <entrada> = "leia" "(" <identificador> ")" ";" ;
 
@@ -33,107 +57,176 @@ Gramática da linguagem Mini-C no padrão EBNF
 
 <lista_expressoes> = <expressao> { "," <expressao> } ;
 
+A entrada lê um valor para uma única variável. A saída recebe uma ou mais expressões,
+separadas por vírgulas.
 
-5. estruturas de controle
+3.5. Estruturas de controle e blocos
 
-<condicional> = "se" "(" <expressao> ")" <bloco>
-                [ "senao" <bloco> ] ;
+<condicional> = "se" "(" <expressao> ")" <bloco> [ "senao" <bloco> ] ;
 
 <repeticao> = "enquanto" "(" <expressao> ")" <bloco> ;
 
 <bloco> = "{" { <instrucao> } "}" ;
 
+O bloco pode conter zero ou mais instruções. O trecho senao é opcional.
 
-6. expressões
+3.6. Expressões
 
-<expressao> = <expressao_logica_ou> ;
+A hierarquia abaixo corresponde à implementação atual do AnalisadorSintatico.java.
 
-<expressao_logica_ou> =
-    <expressao_logica_e> { "||" <expressao_logica_e> } ;
+<expressao> = <expressao_logica> ;
 
-<expressao_logica_e> =
-    <expressao_igualdade> { "&&" <expressao_igualdade> } ;
+<expressao_logica> = <expressao_relacional>
+                     { ( "&&" | "||" ) <expressao_relacional> } ;
 
-<expressao_igualdade> =
-    <expressao_relacional>
-    { ("==" | "!=") <expressao_relacional> } ;
+<expressao_relacional> = <expressao_aditiva>
+                         { ( ">" | "<" | ">=" | "<=" | "==" | "!=" ) <expressao_aditiva> } ;
 
-<expressao_relacional> =
-    <expressao_aditiva>
-    { ("<" | ">" | "<=" | ">=") <expressao_aditiva> } ;
+<expressao_aditiva> = <expressao_multiplicativa>
+                      { ( "+" | "-" ) <expressao_multiplicativa> } ;
 
-<expressao_aditiva> =
-    <expressao_multiplicativa>
-    { ("+" | "-") <expressao_multiplicativa> } ;
+<expressao_multiplicativa> = <expressao_unaria>
+                             { ( "*" | "/" ) <expressao_unaria> } ;
 
-<expressao_multiplicativa> =
-    <expressao_unaria>
-    { ("*" | "/") <expressao_unaria> } ;
+<expressao_unaria> = "!" <expressao_unaria>
+                   | "-" <expressao_unaria>
+                   | <expressao_primaria> ;
 
-<expressao_unaria> =
-      "!" <expressao_unaria>
-    | "-" <expressao_unaria>
-    | <expressao_primaria> ;
+<expressao_primaria> = <numero>
+                     | <string>
+                     | <identificador>
+                     | "(" <expressao> ")" ;
 
-<expressao_primaria> =
-      <numero>
-    | <string>
-    | <identificador>
-    | "(" <expressao> ")" ;
+Observação importante sobre precedência: na implementação atual, && e || estão no
+mesmo nível de precedência; os operadores relacionais e de igualdade também estão
+no mesmo nível. Dentro de cada nível, as operações são agrupadas da esquerda para
+a direita. A precedência entre os níveis, da maior para a menor, é:
+1) operadores unários ! e -;
+2) multiplicação e divisão;
+3) adição e subtração;
+4) relacionais e igualdade;
+5) lógicos && e ||.
 
+4. REGRAS LÉXICAS
 
-7. elementos léxicos
+4.1. Identificadores
 
 <identificador> = <letra> { <letra> | <digito> | "_" } ;
 
-<numero> = <inteiro> [ "." <digito> { <digito> } ] ;
+<letra> = "a" | "b" | ... | "z" | "A" | "B" | ... | "Z" ;
+
+<digito> = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+
+Um identificador começa obrigatoriamente com uma letra. Depois, pode conter letras,
+dígitos ou sublinhado. A implementação considera letras do alfabeto inglês ASCII.
+
+4.2. Números
+
+<numero> = <inteiro> | <decimal> ;
 
 <inteiro> = <digito> { <digito> } ;
 
-<letra> = "a" | ... | "z"
-        | "A" | ... | "Z" ;
+<decimal> = <inteiro> "." <digito> { <digito> } ;
 
-<digito> = "0" | "1" | "2" | "3" | "4"
-         | "5" | "6" | "7" | "8" | "9" ;
+Exemplos: 0, 25, 100, 1.5, 20.75.
+A parte decimal exige pelo menos um dígito depois do ponto. Sinal negativo não faz
+parte do token numérico: ele é representado pelo operador unário "-".
 
-<string> = '"' { <caractere_string> } '"' ;
+4.3. Cadeias de texto
 
-A. exemplos de códigos válidos
+<string> = "\"" { <caractere_string> } "\"" ;
 
-inteiro x;
-x = 30;
+<caractere_string> = qualquer caractere, exceto aspas duplas e quebra de linha ;
+
+Exemplos: "Olá", "Mini-C", "Valor: ". A implementação atual não define sequências
+de escape, como \\" ou \\n, dentro de strings.
+
+4.4. Palavras reservadas
+
+"inteiro", "real", "texto", "se", "senao", "enquanto", "leia", "escreva".
+
+Essas palavras são reconhecidas como tokens próprios e não podem ser usadas como
+identificadores comuns.
+
+4.5. Operadores e símbolos
+
+Aritméticos:       +  -  *  /
+Relacionais:       >  <  >=  <=
+Igualdade:         ==  !=
+Lógicos:           &&  ||  !
+Atribuição:        =
+Pontuação:         ;  ,  (  )  {  }
+
+O operador de atribuição "=" é diferente do operador de igualdade "==".
+Os operadores lógicos && e || devem aparecer com os dois caracteres.
+
+4.6. Espaços e comentários
+
+<espaco> = espaço | tabulação | quebra de linha | outro espaço em branco reconhecido ;
+
+<comentario_linha> = "//" { qualquer caractere até a quebra de linha } ;
+
+<comentario_bloco> = "/*" { qualquer sequência de caracteres até "*/" } "*/" ;
+
+Espaços em branco são ignorados pelo analisador léxico. Comentários de uma linha
+começam com // e comentários de bloco começam com /* e terminam com */. Comentário
+de bloco não terminado gera erro léxico. Comentários não produzem tokens.
+
+5. EXEMPLO DE PROGRAMA VÁLIDO
 
 inteiro idade;
-idade = 20;
+real altura;
+texto nome;
 
-se (idade >= 18)
-{
-    escreva("Maior de idade");
-}
-senao
-{
+idade = 20;
+altura = 1.75;
+nome = "Ana";
+
+se (idade >= 18) {
+    escreva("Maior de idade", idade);
+} senao {
     escreva("Menor de idade");
 }
 
 inteiro contador;
 contador = 0;
-
-enquanto (contador < 5)
-{
+enquanto (contador < 5) {
     escreva(contador);
     contador = contador + 1;
 }
 
-B. exemplos de códigos inválidos
+6. EXEMPLOS DE TRECHOS INVÁLIDOS
 
-inteiro;
+inteiro;                 // falta o identificador
+inteiro idade            // falta o ponto e vírgula
+inteiro 1;               // identificador não pode começar com número
+se idade > 18 { }        // condição deve estar entre parênteses
+leia(10);                // leia exige um identificador
+escreva();               // escreva exige ao menos uma expressão
+enquanto (x < 5)         // falta o bloco
+x = 10 + ;               // expressão incompleta
 
-inteiro x
+7. LIMITES DA VERSÃO ATUAL
 
-inteiro 1 = 10;
+- Não há declaração de funções definidas pelo usuário.
+- Não há vetores, matrizes, structs, classes ou ponteiros.
+- Não há laço for; a estrutura de repetição disponível é enquanto.
+- A declaração aceita um identificador por instrução.
+- leia recebe um identificador; escreva aceita uma lista de expressões.
+- A gramática sintática não verifica se uma variável foi declarada nem se os tipos
+  são compatíveis. Essas verificações pertencem à análise semântica (Entrega 4).
+- Não há operadores de incremento/decremento, atribuição composta ou booleano literal.
 
-se idade > 18 {}
+8. RELAÇÃO COM O CÓDIGO DO PROJETO
 
-enquanto (x < 10)
+A gramática foi conferida com os nomes de tokens de TipoToken.java e com as palavras
+reservadas reconhecidas por AnalisadorLexico.java. As produções de instruções e
+expressões foram comparadas aos métodos de AnalisadorSintatico.java.
 
-escreva();
+Foi ajustada a descrição da precedência para refletir o parser atual: && e || são
+tratados no mesmo nível, assim como os operadores relacionais e ==/!=. Caso o grupo
+queira que && tenha precedência maior que ||, ou que comparações tenham precedência
+maior que igualdade, será necessário alterar também o AnalisadorSintatico.java para
+que a implementação continue correspondendo à gramática.
+
+FIM DO DOCUMENTO

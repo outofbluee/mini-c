@@ -200,4 +200,25 @@ class AnalisadorSintaticoTest {
         assertThrows(RuntimeException.class,
             () -> analisarCodigo("inteiro x; x = (1 + 2;"));
     }
+
+    @Test
+    void deveConstruirUmaAstComAsInstrucoesDoPrograma() {
+        AnalisadorLexico lexico = new AnalisadorLexico(
+            "inteiro idade; idade = 20; escreva(idade);"
+        );
+        AnalisadorSintatico sintatico = new AnalisadorSintatico(lexico.analisar());
+
+        br.com.grupoifs.minic.ast.Programa programa = sintatico.analisar();
+
+        org.junit.jupiter.api.Assertions.assertEquals(3, programa.instrucoes().size());
+        org.junit.jupiter.api.Assertions.assertInstanceOf(
+            br.com.grupoifs.minic.ast.Declaracao.class, programa.instrucoes().get(0)
+        );
+        org.junit.jupiter.api.Assertions.assertInstanceOf(
+            br.com.grupoifs.minic.ast.Atribuicao.class, programa.instrucoes().get(1)
+        );
+        org.junit.jupiter.api.Assertions.assertInstanceOf(
+            br.com.grupoifs.minic.ast.Saida.class, programa.instrucoes().get(2)
+        );
+    }
 }
